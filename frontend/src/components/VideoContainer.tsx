@@ -8,10 +8,13 @@ import {
 import { useResources } from "../provider/resource-context";
 import Hls from "hls.js";
 import flvjs from "flv.js";
-import { HiOutlineFolderOpen, HiOutlineTrash } from "react-icons/hi";
+import { MdOutlineFolder, MdOutlineDelete } from "react-icons/md";
+import cn from "classnames";
 import customToast from "./customToast";
 import VideoLoading from "./VideoLoading";
 import VideoControls from "./VideoControls";
+import AudioVisualizer from "./AudioVisualizer";
+import { isAudioFile } from "../utils/mimeTypes";
 
 async function getTauriWindow() {
   try {
@@ -205,6 +208,7 @@ export default function VideoContainer() {
   }, [applyContainerSize]);
 
   const mediaKey = `${currentFile.name || ""}::${currentfileurl || ""}`;
+  const isAudio = isAudioFile(currentFile.type || "");
   const isVideoLoading = Boolean(currentfileurl) && readyMediaKey !== mediaKey && !mediaFailed;
 
   /** 全屏后壳层被 display:none，焦点常留在隐藏搜索框/按钮或原生 video 上，导致快捷键失效 */
@@ -813,7 +817,19 @@ export default function VideoContainer() {
       };
 
   return (
-    <div className="w-full h-full min-w-0 min-h-0 flex flex-col bg-black">
+    <div
+      className="w-full h-full min-w-0 min-h-0 flex flex-col bg-black"
+      onMouseEnter={bumpControlsActivity}
+      onMouseMove={bumpControlsActivity}
+      onMouseLeave={() => {
+        setPointerOverVideo(false);
+        setControlsIdle(true);
+        if (hideControlsTimerRef.current !== null) {
+          window.clearTimeout(hideControlsTimerRef.current);
+          hideControlsTimerRef.current = null;
+        }
+      }}
+    >
       {currentFile.name && (
         <div className="video-fs-title w-full shrink-0 px-4 py-2 flex items-center gap-2 min-w-0">
           <div className="min-w-0 flex-1 overflow-hidden flex items-center justify-start">
@@ -825,40 +841,39 @@ export default function VideoContainer() {
               {displayFileName}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={handleRevealInFolder}
-            className="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-md text-cyan-200/90 hover:text-cyan-100 hover:bg-white/10 transition-colors focus:outline-none"
-            title="在访达/资源管理器中显示此文件"
-            aria-label="在文件夹中显示当前视频"
+          <div
+            className={cn(
+              "flex shrink-0 items-center gap-0.5 transition-opacity duration-300",
+              controlsVisible
+                ? "opacity-100"
+                : "pointer-events-none opacity-0",
+            )}
           >
-            <HiOutlineFolderOpen className="w-6 h-6" />
-          </button>
-          <button
-            type="button"
-            onClick={handleDeleteLocalFile}
-            className="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-md text-rose-300/90 hover:text-rose-200 hover:bg-rose-500/15 transition-colors focus:outline-none"
-            title="删除本地资源"
-            aria-label="删除当前本地资源"
-          >
-            <HiOutlineTrash className="w-6 h-6" />
-          </button>
+            <button
+              type="button"
+              onClick={handleRevealInFolder}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-white/55 transition-all duration-200 hover:bg-white/10 hover:text-[#7ee7ff] focus:outline-none"
+              title="在访达/资源管理器中显示此文件"
+              aria-label="在文件夹中显示"
+            >
+              <MdOutlineFolder size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={handleDeleteLocalFile}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-white/55 transition-all duration-200 hover:bg-white/10 hover:text-rose-300 focus:outline-none"
+              title="删除本地资源"
+              aria-label="删除当前本地资源"
+            >
+              <MdOutlineDelete size={18} />
+            </button>
+          </div>
         </div>
       )}
       <div
         ref={containerRef}
         tabIndex={-1}
         className="video w-full min-h-0 min-w-0 flex-1 selectedG relative flex justify-center items-center rounded-lg outline-none"
-        onMouseEnter={bumpControlsActivity}
-        onMouseMove={bumpControlsActivity}
-        onMouseLeave={() => {
-          setPointerOverVideo(false);
-          setControlsIdle(true);
-          if (hideControlsTimerRef.current !== null) {
-            window.clearTimeout(hideControlsTimerRef.current);
-            hideControlsTimerRef.current = null;
-          }
-        }}
       >
         {isVideoLoading && <VideoLoading fileName={displayFileName} />}
         {mediaFailed && (
@@ -873,6 +888,7 @@ export default function VideoContainer() {
           <video
             ref={videoRef}
             tabIndex={-1}
+            crossOrigin="anonymous"
             className="block h-full w-full outline-none focus:outline-none focus:ring-0 focus:border-0"
             autoPlay={
               !(
@@ -884,7 +900,8 @@ export default function VideoContainer() {
             style={{
               objectFit: "contain",
               backgroundColor: "#000",
-              opacity: isVideoLoading || mediaFailed ? 0 : 1,
+              // 音频无画面：藏掉 video，只留同一套控件 + 频谱
+              opacity: isAudio || isVideoLoading || mediaFailed ? 0 : 1,
             }}
             onEnded={handleNext}
             onCanPlay={() => {
@@ -919,6 +936,11 @@ export default function VideoContainer() {
                 e.stopPropagation();
               }
             }}
+          />
+          <AudioVisualizer
+            mediaRef={videoRef}
+            isPlaying={isPlaying}
+            enabled={isAudio}
           />
         </div>
         {/* 贴在播放区底部，不跟着画面盒走，竖屏时也不会飘在画面中间 */}

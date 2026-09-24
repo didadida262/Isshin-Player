@@ -3,7 +3,6 @@ import CategoryContainer from "../components/CategoryContainer";
 import FileList from "../components/FileList";
 import VideoContainer from "../components/VideoContainer";
 import ImgContainer from "../components/ImgContainer";
-import AudioContainer from "../components/AudioContainer";
 import PdfContainer from "../components/PdfContainer";
 import EmptyPlayer from "../components/EmptyPlayer";
 import { useState, useEffect } from "react";
@@ -58,14 +57,12 @@ export default function MainPage(props: IProps) {
         <div className="player-stage flex-1 h-full min-h-0 flex flex-col justify-between items-center markBorderT backdrop-blur-sm bg-black/20 min-w-0">
           {/* min-h-0 必须保留：否则播放器按内容撑高（竖屏视频尤其明显），容器越量越大 */}
           <div className="w-full min-w-0 min-h-0 px-[8px] py-[8px] flex-1">
-            {currentFile.type && isVideoFile(currentFile.type) && (
+            {currentFile.type &&
+              (isVideoFile(currentFile.type) || isAudioFile(currentFile.type)) && (
               <VideoContainer />
             )}
             {currentFile.type && isImageFile(currentFile.type) && (
               <ImgContainer />
-            )}
-            {currentFile.type && isAudioFile(currentFile.type) && (
-              <AudioContainer />
             )}
             {currentFile.type && isDocumentFile(currentFile.type) && (
               <PdfContainer />
