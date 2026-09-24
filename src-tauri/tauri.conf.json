@@ -4,9 +4,9 @@
   "version": "1.0.14",
   "identifier": "com.projectplayer.app",
   "build": {
-    "beforeDevCommand": "yarn --cwd frontend dev --host 127.0.0.1 --port 5173",
+    "beforeDevCommand": "npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173",
     "devUrl": "http://127.0.0.1:5173",
-    "beforeBuildCommand": "yarn --cwd frontend build",
+    "beforeBuildCommand": "npm --prefix frontend run build",
     "frontendDist": "../frontend/dist"
   },
   "app": {
