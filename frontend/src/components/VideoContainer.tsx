@@ -137,6 +137,8 @@ export default function VideoContainer() {
   const [controlsIdle, setControlsIdle] = useState(true);
   const hideControlsTimerRef = useRef<number | null>(null);
   const clickTimerRef = useRef<number | null>(null);
+  /** 用户是否希望继续播：切到其他软件被 WebKit 暂停后，用来决定要不要自动恢复 */
+  const wantsPlayRef = useRef(false);
 
   isFullscreenRef.current = isFullscreen;
 
@@ -256,11 +258,31 @@ export default function VideoContainer() {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
+      wantsPlayRef.current = true;
       video.play().catch(console.error);
     } else {
+      wantsPlayRef.current = false;
       video.pause();
     }
   };
+
+  // 切到其他 App / 最小化后 WebKit 可能把 media 暂停；回到前台时若用户仍想播则恢复
+  useEffect(() => {
+    const resumeIfNeeded = () => {
+      if (document.hidden) return;
+      const video = videoRef.current;
+      if (!video || !wantsPlayRef.current || !video.paused) return;
+      video.play().catch(console.error);
+    };
+    document.addEventListener("visibilitychange", resumeIfNeeded);
+    window.addEventListener("focus", resumeIfNeeded);
+    window.addEventListener("pageshow", resumeIfNeeded);
+    return () => {
+      document.removeEventListener("visibilitychange", resumeIfNeeded);
+      window.removeEventListener("focus", resumeIfNeeded);
+      window.removeEventListener("pageshow", resumeIfNeeded);
+    };
+  }, []);
 
   // 单击播放/暂停、双击全屏：双击会先派发两次 click，用短延时把它让给 dblclick
   const handleVideoClick = () => {
@@ -888,7 +910,6 @@ export default function VideoContainer() {
           <video
             ref={videoRef}
             tabIndex={-1}
-            crossOrigin="anonymous"
             className="block h-full w-full outline-none focus:outline-none focus:ring-0 focus:border-0"
             autoPlay={
               !(
@@ -903,12 +924,22 @@ export default function VideoContainer() {
               // 音频无画面：藏掉 video，只留同一套控件 + 频谱
               opacity: isAudio || isVideoLoading || mediaFailed ? 0 : 1,
             }}
-            onEnded={handleNext}
+            onEnded={() => {
+              wantsPlayRef.current = true;
+              handleNext();
+            }}
             onCanPlay={() => {
               if (!videoRef.current?.error) setReadyMediaKey(mediaKey);
             }}
-            onPlay={() => setIsPlaying(true)}
-            onPause={() => setIsPlaying(false)}
+            onPlay={() => {
+              wantsPlayRef.current = true;
+              setIsPlaying(true);
+            }}
+            onPause={() => {
+              // 前台主动暂停才清意图；后台被系统掐掉时保留，便于回来自动续播
+              if (!document.hidden) wantsPlayRef.current = false;
+              setIsPlaying(false);
+            }}
             onPlaying={() => setReadyMediaKey(mediaKey)}
             onLoadedData={() => {
               if (!videoRef.current?.error) setReadyMediaKey(mediaKey);
@@ -937,11 +968,7 @@ export default function VideoContainer() {
               }
             }}
           />
-          <AudioVisualizer
-            mediaRef={videoRef}
-            isPlaying={isPlaying}
-            enabled={isAudio}
-          />
+          <AudioVisualizer isPlaying={isPlaying} enabled={isAudio} />
         </div>
         {/* 贴在播放区底部，不跟着画面盒走，竖屏时也不会飘在画面中间 */}
         <VideoControls

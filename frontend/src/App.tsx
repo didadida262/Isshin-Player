@@ -8,6 +8,7 @@ import { GridBackground } from "./components/ui/grid-background";
 import { Sparkles } from "./components/ui/sparkles";
 import { FloatingParticles } from "./components/ui/floating-particles";
 import { AuroraBackground } from "./components/ui/aurora-background";
+import AudioKeepAlive from "./components/AudioKeepAlive";
 
 function App() {
   return (
@@ -15,6 +16,8 @@ function App() {
       <ResourcesProvider>
         {/* 你的应用内容 */}
         <div className="h-screen w-screen text-[white] relative overflow-hidden">
+          {/* 占住 WKWebView 音频会话，避免切走应用后失声 */}
+          <AudioKeepAlive />
           {/* 多层次背景效果 */}
           <AuroraBackground className="absolute inset-0 z-0" />
           <GridBackground className="absolute inset-0 z-0 opacity-60" />
