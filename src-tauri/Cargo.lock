@@ -1782,7 +1782,7 @@ dependencies = [
 
 [[package]]
 name = "isshin-player"
-version = "1.0.16"
+version = "1.0.17"
 dependencies = [
  "axum",
  "serde",
