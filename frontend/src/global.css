@@ -168,3 +168,26 @@ html.player-fs .video-fs-title {
   display: none !important;
 }
 
+/* Header logo 3D hover (mirrors Isshin-tools SidebarLogo) */
+.logo-3d-scene {
+  transform-style: preserve-3d;
+  overflow: visible;
+}
+
+.logo-3d-card {
+  will-change: transform;
+  cursor: pointer;
+  overflow: visible;
+}
+
+.app-header,
+.app-header > * {
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-3d-card {
+    transform: none !important;
+  }
+}
+

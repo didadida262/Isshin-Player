@@ -15,16 +15,18 @@ function App() {
     <ErrorBoundary>
       <ResourcesProvider>
         {/* 你的应用内容 */}
-        <div className="h-screen w-screen text-[white] relative overflow-hidden">
+        <div className="h-screen w-screen text-[white] relative overflow-visible">
           {/* 占住 WKWebView 音频会话，避免切走应用后失声 */}
           <AudioKeepAlive />
-          {/* 多层次背景效果 */}
-          <AuroraBackground className="absolute inset-0 z-0" />
-          <GridBackground className="absolute inset-0 z-0 opacity-60" />
-          <FloatingParticles className="absolute inset-0 z-0" />
-          <Sparkles className="absolute inset-0 z-0 opacity-30" />
+          {/* 多层次背景效果（单独裁剪，避免挡住 header logo 的 3D 溢出） */}
+          <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+            <AuroraBackground className="absolute inset-0" />
+            <GridBackground className="absolute inset-0 opacity-60" />
+            <FloatingParticles className="absolute inset-0" />
+            <Sparkles className="absolute inset-0 opacity-30" />
+          </div>
           
-          <div className="relative z-10 h-full w-full">
+          <div className="relative z-10 h-full w-full overflow-visible">
             <ToastContainer
               theme="dark"
               autoClose={3000}

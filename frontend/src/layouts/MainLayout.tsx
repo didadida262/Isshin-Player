@@ -5,10 +5,10 @@ export default function MainLayout() {
   return (
     <div className="relative h-screen w-screen text-white">
       <div className="w-full h-full flex flex-col justify-between items-center">
-        <div className="app-header w-full shrink-0">
+        <div className="app-header relative z-30 w-full shrink-0 overflow-visible">
           <HeaderComponent />
         </div>
-        <div className="app-shell-main w-full h-[calc(100%-72px)] flex justify-between items-center">
+        <div className="app-shell-main relative z-10 w-full min-h-0 flex-1 flex justify-between items-center">
           <Outlet />
         </div>
       </div>
