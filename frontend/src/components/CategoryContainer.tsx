@@ -216,7 +216,7 @@ export default function CategoryContainer() {
   });
 
   return (
-    <div className="w-full h-full px-[8px] py-[8px] flex flex-col justify-start gap-y-2 overflow-y-auto">
+    <div className="scrollbar-hidden w-full h-full px-[8px] py-[8px] flex flex-col justify-start gap-y-2 overflow-y-auto">
       {folderItems.map((item: any, index: number) => (
           <CategoryItem
             key={`${item.path}-${index}`}
