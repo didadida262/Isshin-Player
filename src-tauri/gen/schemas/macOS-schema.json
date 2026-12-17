@@ -351,6 +351,12 @@
           "markdownDescription": "Allows deleting a local media file or HLS package after confirmation."
         },
         {
+          "description": "Allows reading the local media API base URL.",
+          "type": "string",
+          "const": "allow-get-api-base",
+          "markdownDescription": "Allows reading the local media API base URL."
+        },
+        {
           "description": "Allows selecting a local directory via the native folder picker.",
           "type": "string",
           "const": "allow-pick-directory",

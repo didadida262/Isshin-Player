@@ -123,12 +123,14 @@ export const ResourcesProvider = ({ children }: { children: ReactNode }) => {
 
   const handleStreamFile = (file: any) => {
     const encodedPath = encodeURIComponent(file.path || "");
-    // 使用与前端 API 相同的基址（VITE_API_DEV/PROD 或默认 127.0.0.1:3001）
-    const apiBase =
-      import.meta.env.VITE_API_DEV ||
-      import.meta.env.VITE_API_PROD ||
-      "http://127.0.0.1:3001";
-    setcurrentfileurl(`${apiBase}/video?path=${encodedPath}`);
+    // 与 axios 共用解析后的 API 基址（端口被占用时可能不是 3001）
+    void import("../api/config").then(({ getApiBaseUrl, ensureApiBase }) => {
+      const apply = (apiBase: string) => {
+        setcurrentfileurl(`${apiBase}/video?path=${encodedPath}`);
+      };
+      apply(getApiBaseUrl());
+      void ensureApiBase().then(apply);
+    });
   };
   const selectFile = useCallback((file: TFile) => {
     // 列表里所有音视频都走流式接口；原先只认少数 MIME，mkv/mov/webm 等会一直空 src

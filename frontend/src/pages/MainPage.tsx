@@ -1,105 +1,98 @@
+import { useEffect, useState } from "react";
 import { useResources } from "../provider/resource-context";
-import CategoryContainer from "../components/CategoryContainer";
-import FileList from "../components/FileList";
+import HeaderComponent from "../components/HeaderComponent";
+import DirectoryPanel from "../components/DirectoryPanel";
+import FloatingDirFab from "../components/FloatingDirFab";
+import SelectDir from "../components/SelectDir";
 import VideoContainer from "../components/VideoContainer";
 import ImgContainer from "../components/ImgContainer";
 import PdfContainer from "../components/PdfContainer";
 import EmptyPlayer from "../components/EmptyPlayer";
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { HiChevronLeft } from "react-icons/hi";
-import { isVideoFile, isImageFile, isAudioFile, isDocumentFile } from "../utils/mimeTypes";
+import {
+  isVideoFile,
+  isImageFile,
+  isAudioFile,
+  isDocumentFile,
+} from "../utils/mimeTypes";
+
+const DIR_WIDTH = 320;
+const PANEL_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+const PANEL_MS = 320;
 
 interface IProps {}
 
-export default function MainPage(props: IProps) {
+export default function MainPage(_props: IProps) {
   const { currentFile, registerExpandLeftSidebar } = useResources();
-  const [isLeftCollapsed, setIsLeftCollapsed] = useState(true);
-  const [isRightCollapsed, setIsRightCollapsed] = useState(true);
+  const [treeCollapsed, setTreeCollapsed] = useState(false);
 
   useEffect(() => {
-    registerExpandLeftSidebar(() => setIsLeftCollapsed(false));
+    registerExpandLeftSidebar(() => setTreeCollapsed(false));
     return () => registerExpandLeftSidebar(null);
   }, [registerExpandLeftSidebar]);
 
   return (
-    <div className="player-page flex justify-between flex-col items-center w-full h-full text-[white] px-[5px]">
-      <div className="content w-full h-[calc(100%_-_16px)] px-0 py-[5px] flex items-stretch gap-0">
-        {/* 左侧文件夹容器 */}
-        <AnimatePresence>
-          {!isLeftCollapsed && (
-            <motion.div
-              initial={{ width: 0, opacity: 0 }}
-              animate={{ width: 280, opacity: 1 }}
-              exit={{ width: 0, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="player-chrome-side h-full markBorderT backdrop-blur-sm bg-black/20 overflow-hidden"
-            >
-              <CategoryContainer />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* 收起/展开按钮 */}
+    <div className="player-page flex h-full w-full flex-col text-white">
+      <div className="relative min-h-0 flex-1 overflow-hidden">
         <div
-          className="player-chrome-rail w-[20px] h-full flex items-center justify-center cursor-pointer hover:bg-[#383b45] transition-colors"
-          onClick={() => setIsLeftCollapsed(!isLeftCollapsed)}
+          className="h-full min-h-0 will-change-[padding-left]"
+          style={{
+            paddingLeft: treeCollapsed ? 0 : DIR_WIDTH,
+            transition: `padding-left ${PANEL_MS}ms ${PANEL_EASE}`,
+          }}
         >
-          <motion.div
-            animate={{ rotate: isLeftCollapsed ? 180 : 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <HiChevronLeft className="text-white text-[16px]" />
-          </motion.div>
+          <section className="player-stage markBorderT flex h-full min-h-0 min-w-0 flex-col items-center justify-between border-white/5 bg-[#071018]/35 backdrop-blur-[2px]">
+            <div className="min-h-0 w-full min-w-0 flex-1 px-2 py-2">
+              {currentFile.type &&
+                (isVideoFile(currentFile.type) ||
+                  isAudioFile(currentFile.type)) && (
+                  <VideoContainer
+                    showExpandSidebar={treeCollapsed}
+                    onExpandSidebar={() => setTreeCollapsed(false)}
+                  />
+                )}
+              {currentFile.type && isImageFile(currentFile.type) && (
+                <ImgContainer />
+              )}
+              {currentFile.type && isDocumentFile(currentFile.type) && (
+                <PdfContainer />
+              )}
+              {(!currentFile.type || !currentFile.name) && <EmptyPlayer />}
+            </div>
+          </section>
         </div>
 
-        {/* 中间视频区 */}
-        <div className="player-stage flex-1 h-full min-h-0 flex flex-col justify-between items-center markBorderT backdrop-blur-sm bg-black/20 min-w-0">
-          {/* min-h-0 必须保留：否则播放器按内容撑高（竖屏视频尤其明显），容器越量越大 */}
-          <div className="w-full min-w-0 min-h-0 px-[8px] py-[8px] flex-1">
-            {currentFile.type &&
-              (isVideoFile(currentFile.type) || isAudioFile(currentFile.type)) && (
-              <VideoContainer />
-            )}
-            {currentFile.type && isImageFile(currentFile.type) && (
-              <ImgContainer />
-            )}
-            {currentFile.type && isDocumentFile(currentFile.type) && (
-              <PdfContainer />
-            )}
-            {(!currentFile.type || !currentFile.name) && (
-              <EmptyPlayer />
-            )}
+        <aside
+          aria-hidden={treeCollapsed}
+          className="player-chrome-side absolute inset-y-0 left-0 z-40 flex flex-col overflow-visible border-r border-cyan-400/10 bg-[#0a1420]/72 shadow-[8px_0_32px_rgba(0,0,0,0.35)] backdrop-blur-xl will-change-transform"
+          style={{
+            width: DIR_WIDTH,
+            transform: treeCollapsed
+              ? "translate3d(calc(-100% - 12px), 0, 0)"
+              : "translate3d(0, 0, 0)",
+            opacity: treeCollapsed ? 0 : 1,
+            pointerEvents: treeCollapsed ? "none" : "auto",
+            transition: `transform ${PANEL_MS}ms ${PANEL_EASE}, opacity ${Math.round(PANEL_MS * 0.7)}ms ease`,
+          }}
+        >
+          <HeaderComponent />
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <DirectoryPanel onCollapse={() => setTreeCollapsed(true)} />
           </div>
-        </div>
+          <div className="app-version flex shrink-0 items-center gap-2 border-t border-cyan-400/10 px-2 py-1.5">
+            <div className="min-w-0 flex-1">
+              <SelectDir />
+            </div>
+            <span className="shrink-0 select-none font-mono text-[10px] leading-none tracking-wide text-white/30">
+              v{__APP_VERSION__}
+            </span>
+          </div>
+        </aside>
 
-        {/* 右侧显示/隐藏控制 */}
-        <div
-          className="player-chrome-rail w-[20px] h-full flex items-center justify-center cursor-pointer hover:bg-[#383b45] transition-colors"
-          onClick={() => setIsRightCollapsed(!isRightCollapsed)}
-        >
-          <motion.div
-            animate={{ rotate: isRightCollapsed ? 0 : 180 }}
-            transition={{ duration: 0.2 }}
-          >
-            <HiChevronLeft className="text-white text-[16px]" />
-          </motion.div>
-        </div>
-
-        {/* 右侧文件列表 */}
-        <AnimatePresence>
-          {!isRightCollapsed && (
-          <motion.div
-            initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 230, opacity: 1 }}
-            exit={{ width: 0, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="player-chrome-side h-full markBorderT backdrop-blur-sm bg-black/10 overflow-hidden pl-[6px] pr-0 py-[5px]"
-          >
-              <FileList />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* 无播放文件时，收起目录后仍用左上角浮动入口 */}
+        <FloatingDirFab
+          visible={treeCollapsed && (!currentFile.type || !currentFile.name)}
+          onExpand={() => setTreeCollapsed(false)}
+        />
       </div>
     </div>
   );

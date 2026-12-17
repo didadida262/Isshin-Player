@@ -1,5 +1,5 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
-import { getApiConfig } from "./config";
+import { ensureApiBase, getApiConfig } from "./config";
 
 // 定义响应数据类型
 export interface ApiResponse<T = any> {
@@ -15,12 +15,9 @@ const createAxiosInstance = (): AxiosInstance => {
 
   // 请求拦截器
   instance.interceptors.request.use(
-    (config) => {
-      // 可在此添加token等全局headers
-      // const token = localStorage.getItem('token');
-      // if (token) {
-      //   config.headers.Authorization = `Bearer ${token}`;
-      // }
+    async (config) => {
+      const base = await ensureApiBase();
+      config.baseURL = base;
       return config;
     },
     (error) => {

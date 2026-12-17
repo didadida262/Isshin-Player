@@ -13,7 +13,6 @@ import {
 } from "react";
 import { HiInformationCircle } from "react-icons/hi";
 import { useResources } from "../provider/resource-context";
-import SelectDir from "./SelectDir";
 import logoIsshin from "../../assets/logo_isshin_agent.png";
 
 const MAX_TILT = 18;
@@ -130,35 +129,34 @@ function HeaderLogo3D() {
   );
 }
 
+/** 侧边栏顶部品牌区（宽度与目录一致） */
 export default function HeaderComponent() {
   const { currentpath } = useResources();
   const [showInfo, setShowInfo] = useState(false);
 
   return (
-    <div className="relative z-30 w-full overflow-visible">
-      <div className="absolute inset-0 bg-gray-800 pointer-events-none" />
+    <div className="app-header relative z-50 w-full shrink-0 overflow-visible border-b border-cyan-400/10 bg-[#0c1826]/85 backdrop-blur-md">
+      <div className="relative z-10 flex items-center gap-3 overflow-visible px-3 py-4">
+        <motion.div
+          className="overflow-visible"
+          initial={{ opacity: 0, x: -12 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          <HeaderLogo3D />
+        </motion.div>
 
-      {/* py-4 与 tools Sidebar 一致，给 3D 倾斜 / 抬起留出空间，避免被裁切 */}
-      <div className="relative z-10 flex items-center overflow-visible px-common py-4">
-        <div className="flex items-center gap-3.5 overflow-visible">
-          <motion.div
-            className="overflow-visible"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <HeaderLogo3D />
-          </motion.div>
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <motion.span
-            className="text-[20px] font-semibold text-white/90 tracking-wide"
-            initial={{ opacity: 0, x: -12 }}
+            className="truncate text-[16px] font-semibold tracking-wide text-white/90"
+            initial={{ opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.1 }}
+            transition={{ duration: 0.6, delay: 0.05 }}
           >
             Isshin Player
           </motion.span>
           <motion.div
-            className="w-2 h-2 bg-cyan-400 rounded-full"
+            className="h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400"
             animate={{
               scale: [1, 1.5, 1],
               opacity: [0.5, 1, 0.5],
@@ -169,52 +167,41 @@ export default function HeaderComponent() {
               ease: "easeInOut",
             }}
           />
-          <motion.span
-            className="app-version text-[13px] font-mono tracking-wide text-white/45 select-none"
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.15 }}
-          >
-            v{__APP_VERSION__}
-          </motion.span>
         </div>
 
-        <div className="ml-auto flex items-center gap-x-3 relative">
-          <SelectDir />
-          <div
-            className="relative"
-            onMouseEnter={() => setShowInfo(true)}
-            onMouseLeave={() => setShowInfo(false)}
+        <div
+          className="relative z-50 shrink-0"
+          onMouseEnter={() => setShowInfo(true)}
+          onMouseLeave={() => setShowInfo(false)}
+        >
+          <button
+            type="button"
+            className="flex h-8 w-8 items-center justify-center text-white/70 transition-colors hover:text-cyan-200 focus:outline-none"
+            aria-label="路径与快捷键说明"
           >
-            <button
-              type="button"
-              className="flex items-center justify-center w-8 h-8 text-white hover:text-cyan-200 transition-colors focus:outline-none"
-              aria-label="路径与快捷键说明"
-            >
-              <HiInformationCircle className="w-6 h-6" />
-            </button>
-            {showInfo && (
-              <div className="absolute top-[calc(100%+6px)] right-[calc(100%+8px)] w-[360px] bg-black/85 border border-white/20 rounded shadow-xl p-3 text-[13px] text-white font-mono backdrop-blur-md space-y-2">
-                <div>
-                  <div className="text-cyan-400 mb-1">当前路径</div>
-                  <div className="truncate text-gray-200">
-                    {currentpath || "未选择路径"}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-cyan-400 mb-1">快捷键</div>
-                  <ul className="space-y-1 text-gray-200">
-                    <li>空格：播放 / 暂停</li>
-                    <li>PageDown / ↓ ：下一首</li>
-                    <li>PageUp / ↑ ：上一首</li>
-                    <li>M ：切换播放模式</li>
-                    <li>F ：全屏 / 退出全屏</li>
-                    <li>双击视频：全屏</li>
-                  </ul>
+            <HiInformationCircle className="h-5 w-5" />
+          </button>
+          {showInfo && (
+            <div className="absolute left-full top-0 z-[100] ml-2 w-[280px] space-y-2 rounded-xl border border-white/15 bg-[#0a1018]/95 p-3 font-mono text-[12px] text-white shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-md">
+              <div>
+                <div className="mb-1 text-cyan-400">当前路径</div>
+                <div className="truncate text-gray-200">
+                  {currentpath || "未选择路径"}
                 </div>
               </div>
-            )}
-          </div>
+              <div>
+                <div className="mb-1 text-cyan-400">快捷键</div>
+                <ul className="space-y-1 text-gray-200">
+                  <li>空格：播放 / 暂停</li>
+                  <li>PageDown / ↓ ：下一首</li>
+                  <li>PageUp / ↑ ：上一首</li>
+                  <li>M ：切换播放模式</li>
+                  <li>F ：全屏 / 退出全屏</li>
+                  <li>双击视频：全屏</li>
+                </ul>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

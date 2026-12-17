@@ -16,6 +16,7 @@
     "opener:allow-reveal-item-in-dir",
     "allow-pick-directory",
     "allow-show-item-in-folder",
-    "allow-delete-local-file"
+    "allow-delete-local-file",
+    "allow-get-api-base"
   ]
 }

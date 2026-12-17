@@ -1,6 +1,22 @@
+use std::io;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::time::Instant;
+
+/// 实际监听端口（3001 被占用时可能落到备用端口）
+static API_PORT: OnceLock<u16> = OnceLock::new();
+
+pub fn api_port() -> u16 {
+    *API_PORT.get().unwrap_or(&3001)
+}
+
+pub fn api_port_ready() -> bool {
+    API_PORT.get().is_some()
+}
+
+pub fn api_base_url() -> String {
+    format!("http://127.0.0.1:{}", api_port())
+}
 
 use axum::body::Body;
 use axum::extract::{Query, State};
@@ -300,14 +316,49 @@ fn natural_name_cmp(a: &str, b: &str) -> std::cmp::Ordering {
     a_chars.len().cmp(&b_chars.len())
 }
 
+async fn bind_listener(preferred: u16) -> io::Result<(tokio::net::TcpListener, u16)> {
+    // 先在首选端口上重试几次（应对短时占用 / TIME_WAIT）
+    for attempt in 0..5u32 {
+        match tokio::net::TcpListener::bind(("127.0.0.1", preferred)).await {
+            Ok(listener) => return Ok((listener, preferred)),
+            Err(err) if err.kind() == io::ErrorKind::AddrInUse => {
+                if attempt + 1 < 5 {
+                    tokio::time::sleep(std::time::Duration::from_millis(200 * (attempt + 1) as u64))
+                        .await;
+                    continue;
+                }
+            }
+            Err(err) => return Err(err),
+        }
+    }
+
+    // 首选端口仍被占：依次尝试备用端口
+    for candidate in (preferred + 1)..=(preferred + 20) {
+        match tokio::net::TcpListener::bind(("127.0.0.1", candidate)).await {
+            Ok(listener) => {
+                eprintln!("Port {preferred} busy, API listening on {candidate}");
+                return Ok((listener, candidate));
+            }
+            Err(err) if err.kind() == io::ErrorKind::AddrInUse => continue,
+            Err(err) => return Err(err),
+        }
+    }
+
+    Err(io::Error::new(
+        io::ErrorKind::AddrInUse,
+        format!("no free port in {preferred}..={}", preferred + 20),
+    ))
+}
+
 pub async fn start_server(port: u16, default_path: PathBuf) -> Result<(), std::io::Error> {
     let state = AppState {
         default_path: default_path.clone(),
         started_at: Instant::now(),
     };
     let app = create_router(state);
-    let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
-    println!("Server running on port {port}");
+    let (listener, bound_port) = bind_listener(port).await?;
+    let _ = API_PORT.set(bound_port);
+    println!("Server running on port {bound_port}");
     println!("Default scan path: {}", default_path.display());
     axum::serve(listener, app).await
 }

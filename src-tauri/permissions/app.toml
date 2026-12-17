@@ -12,3 +12,8 @@ commands.allow = ["show_item_in_folder"]
 identifier = "allow-delete-local-file"
 description = "Allows deleting a local media file or HLS package after confirmation."
 commands.allow = ["delete_local_file"]
+
+[[permission]]
+identifier = "allow-get-api-base"
+description = "Allows reading the local media API base URL."
+commands.allow = ["get_api_base"]

@@ -100,6 +100,36 @@
   button:focus-visible:not(:disabled) {
     box-shadow: 0 0 0 2px rgb(56 189 248 / 0.55);
   }
+
+  /* 覆盖 @tailwindcss/forms 默认输入高亮，避免双层描边/错位 */
+  input[type="text"],
+  input:not([type]),
+  input[type="search"] {
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+  }
+  input:focus,
+  input:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  /* 目录搜索框：彻底压掉 forms 插件的边距/边框，避免图标错位 */
+  .dir-search-input {
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+  }
+  .dir-search-input:focus,
+  .dir-search-input:focus-visible {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
 }
 
 /* 在你的全局 CSS 文件中添加 */
@@ -155,6 +185,7 @@ html.player-fs .player-chrome-rail {
 }
 html.player-fs .app-shell-main {
   height: 100% !important;
+  width: 100% !important;
 }
 html.player-fs .player-page {
   height: 100% !important;

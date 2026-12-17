@@ -15,6 +15,13 @@ import VideoLoading from "./VideoLoading";
 import VideoControls from "./VideoControls";
 import AudioVisualizer from "./AudioVisualizer";
 import { isAudioFile } from "../utils/mimeTypes";
+import logoIsshin from "../../assets/logo_isshin_agent.png";
+
+interface VideoContainerProps {
+  /** 侧边栏收起时，在标题左侧显示展开入口 */
+  showExpandSidebar?: boolean;
+  onExpandSidebar?: () => void;
+}
 
 async function getTauriWindow() {
   try {
@@ -95,7 +102,10 @@ function seekBy(video: HTMLVideoElement, deltaSeconds: number): boolean {
 /** 鼠标在画面上静止多久后隐藏控件栏 */
 const CONTROLS_HIDE_DELAY = 2600;
 
-export default function VideoContainer() {
+export default function VideoContainer({
+  showExpandSidebar = false,
+  onExpandSidebar,
+}: VideoContainerProps) {
   const {
     currentfileurl,
     palyerMode,
@@ -854,6 +864,22 @@ export default function VideoContainer() {
     >
       {currentFile.name && (
         <div className="video-fs-title w-full shrink-0 px-4 py-2 flex items-center gap-2 min-w-0">
+          {showExpandSidebar && (
+            <button
+              type="button"
+              onClick={onExpandSidebar}
+              title="展开目录"
+              aria-label="展开资源目录"
+              className="h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black/70 shadow-[0_0_12px_rgba(0,0,0,0.35)] transition-[border-color,box-shadow] hover:border-cyan-400/40 hover:shadow-[0_0_14px_rgba(34,211,238,0.22)] focus:outline-none"
+            >
+              <img
+                src={logoIsshin}
+                alt=""
+                draggable={false}
+                className="h-full w-full object-cover"
+              />
+            </button>
+          )}
           <div className="min-w-0 flex-1 overflow-hidden flex items-center justify-start">
             <span
               className="inline-block max-w-full truncate text-left text-[16px] font-semibold bg-gradient-to-r from-cyan-300 via-white to-purple-300 bg-clip-text text-transparent drop-shadow-[0_0_8px_rgba(56,189,248,0.7)]"

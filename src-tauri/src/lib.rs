@@ -49,6 +49,18 @@ async fn pick_directory(app: tauri::AppHandle) -> Option<String> {
 }
 
 #[tauri::command]
+async fn get_api_base() -> String {
+    // 等本地 API bind 完成（含端口回退），避免前端仍打到旧的 3001
+    for _ in 0..60 {
+        if server::api_port_ready() {
+            return server::api_base_url();
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    server::api_base_url()
+}
+
+#[tauri::command]
 fn show_item_in_folder(app: tauri::AppHandle, path: String) -> RevealResult {
     let trimmed = path.trim();
     if trimmed.is_empty() {
@@ -183,7 +195,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             pick_directory,
             show_item_in_folder,
-            delete_local_file
+            delete_local_file,
+            get_api_base
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
