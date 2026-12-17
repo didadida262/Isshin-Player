@@ -34,14 +34,14 @@ export default function MainPage(_props: IProps) {
     <div className="player-page flex h-full w-full flex-col text-white">
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <div
-          className="h-full min-h-0 will-change-[padding-left]"
+          className="player-stage-wrap h-full min-h-0 will-change-[padding-left]"
           style={{
             paddingLeft: treeCollapsed ? 0 : DIR_WIDTH,
             transition: `padding-left ${PANEL_MS}ms ${PANEL_EASE}`,
           }}
         >
           <section className="player-stage markBorderT flex h-full min-h-0 min-w-0 flex-col items-center justify-between border-white/5 bg-[#071018]/35 backdrop-blur-[2px]">
-            <div className="min-h-0 w-full min-w-0 flex-1 px-2 py-2">
+            <div className="player-stage-inner min-h-0 w-full min-w-0 flex-1 px-2 py-2">
               {currentFile.type &&
                 (isVideoFile(currentFile.type) ||
                   isAudioFile(currentFile.type)) && (

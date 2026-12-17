@@ -183,6 +183,13 @@ html.player-fs .player-chrome-side,
 html.player-fs .player-chrome-rail {
   display: none !important;
 }
+/* 全屏时清掉侧边栏占位，避免左侧大空隙 */
+html.player-fs .player-stage-wrap {
+  padding-left: 0 !important;
+}
+html.player-fs .player-stage-inner {
+  padding: 0 !important;
+}
 html.player-fs .app-shell-main {
   height: 100% !important;
   width: 100% !important;
