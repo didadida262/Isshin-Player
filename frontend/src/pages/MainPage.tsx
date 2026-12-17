@@ -15,7 +15,7 @@ import {
   isDocumentFile,
 } from "../utils/mimeTypes";
 
-const DIR_WIDTH = 320;
+const DIR_WIDTH = 280;
 const PANEL_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const PANEL_MS = 320;
 
