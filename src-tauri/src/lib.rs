@@ -6,6 +6,7 @@ mod server;
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
+use tauri::Manager;
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_opener::OpenerExt;
 
@@ -183,13 +184,25 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .setup(move |_app| {
+        .setup(move |app| {
             let default_path = default_path.clone();
             tauri::async_runtime::spawn(async move {
                 if let Err(err) = server::start_server(port, default_path).await {
                     eprintln!("Failed to start API server: {err}");
                 }
             });
+
+            // Quit fully when the main window is closed (avoids a Dock icon with
+            // no UI if any background work keeps the process alive).
+            if let Some(main) = app.get_webview_window("main") {
+                let handle = app.handle().clone();
+                main.on_window_event(move |event| {
+                    if let tauri::WindowEvent::Destroyed = event {
+                        handle.exit(0);
+                    }
+                });
+            }
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
